@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>PROSPECT — Sales Intelligence Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --obsidian:#0A0A0B;
+    --ivory:#F4EFE6;
+    --gold:#C6A15B;
+    --gold-deep:#8C6D2F;
+    --bg:#FFFFFF;
+    --surface:#F7F7F5;
+    --surface2:#F1F1EF;
+    --line:#E6E6E3;
+    --line2:#D9D9D6;
+    --text:#0A0A0B;
+    --muted:#6B6B68;
+    --muted2:#9A9A97;
+    --green:#1B7A4D;
+    --green-bg:#E6F4EC;
+    --green-bar:#22A06B;
+    --amber:#9A6B12;
+    --amber-bg:#FEF3C7;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+  .topbar{background:var(--obsidian);color:#fff}
+  .topbar-inner{max-width:1120px;margin:0 auto;padding:10px 20px;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .mark{width:32px;height:32px;border:1.5px solid #fff;display:grid;place-items:center;font-weight:800;letter-spacing:.08em;font-size:13px;flex-shrink:0}
+  .wordmark{font-weight:800;letter-spacing:.18em;font-size:15px;line-height:1}
+  .wordmark-sub{font-size:9px;letter-spacing:.22em;color:#A8A8A3;font-weight:600;margin-top:4px;white-space:nowrap}
+  .top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{font-size:10px;letter-spacing:.14em;font-weight:700;padding:7px 10px;border:1px solid #2E2E2C;color:#EDEDE8;white-space:nowrap}
+  .pill.gold{border-color:var(--gold);color:var(--gold)}
+  @media(max-width:560px){ .pill.hide-m{display:none} .wordmark-sub{font-size:8px;letter-spacing:.14em} .topbar-inner{padding:12px 16px} .top-right{width:100%} }
+  .gold-rule{height:2px;background:var(--gold)}
+  .demo-bar{max-width:1120px;margin:0 auto;padding:18px 20px 0}
+  .demo-banner{border:1px solid var(--line);background:var(--ivory);padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+  .demo-banner .dot{width:8px;height:8px;background:var(--gold);border-radius:50%;margin-top:6px;flex-shrink:0}
+  .demo-banner h1{margin:0;font-size:15px;line-height:1.3;letter-spacing:-.01em}
+  .demo-banner p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#3F3F3C}
+  .demo-banner strong{font-weight:700}
+  .tabs-wrap{max-width:1120px;margin:0 auto;padding:18px 20px 0}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  @media(max-width:560px){ .tabs{display:grid;grid-template-columns:1fr 1fr} .tab{justify-content:flex-start} }
+  .tab{appearance:none;background:none;border:none;border-bottom:2px solid transparent;padding:12px 16px 11px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted);white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:8px}
+  .tab .num{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;width:20px;height:20px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--muted)}
+  .tab[aria-selected="true"]{color:var(--obsidian);border-bottom-color:var(--obsidian)}
+  .tab[aria-selected="true"] .num{background:var(--obsidian);color:#fff;border-color:var(--obsidian)}
+  main{max-width:1120px;margin:0 auto;padding:22px 20px 8px}
+  .panel{display:none}
+  .panel.active{display:block}
+  .eyebrow{font-size:10px;letter-spacing:.18em;font-weight:700;color:var(--muted);text-transform:uppercase}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+  .section-head h2{margin:4px 0 0;font-size:20px;letter-spacing:-.02em;line-height:1.1}
+  .section-head p{margin:0;font-size:13px;color:var(--muted);line-height:1.5;max-width:420px;text-align:right}
+  @media(max-width:640px){ .section-head{flex-direction:column;align-items:flex-start} .section-head p{text-align:left} }
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card.white{background:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:760px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .kpi-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .kpi-value{font-size:32px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:8px}
+  .kpi-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .kpi-value em{font-style:normal;color:var(--green)}
+  .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+  @media(max-width:860px){ .grid-2{grid-template-columns:1fr} }
+  .opp-head{display:flex;justify-content:space-between;gap:16px}
+  .opp-name{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .opp-meta{font-size:12px;color:var(--muted);margin-top:5px}
+  .score-big{text-align:right;flex-shrink:0}
+  .score-big .n{font-size:44px;font-weight:800;letter-spacing:-.05em;line-height:.9}
+  .score-big .l{font-size:10px;letter-spacing:.16em;font-weight:700;color:var(--muted);margin-top:4px}
+  .score-big .n span{color:var(--green)}
+  .bars{margin-top:18px;display:grid;gap:12px}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:12px;font-size:12px}
+  .bar-row .lbl{font-weight:600}
+  .bar-row .val{font-family:"JetBrains Mono",monospace;font-size:11px;text-align:right;color:var(--muted)}
+  .track{height:6px;background:#E8E8E5;border-radius:99px;overflow:hidden}
+  .fill{height:100%;background:var(--green-bar);border-radius:99px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .tag{font-size:11px;font-weight:600;padding:6px 8px;background:#fff;border:1px solid var(--line);border-radius:99px}
+  .pipeline{list-style:none;margin:0;padding:0}
+  .pipeline li{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .pipeline li:last-child{border-bottom:none;padding-bottom:2px}
+  .pipeline li:first-child{padding-top:2px}
+  .rank{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);width:18px}
+  .p-info{flex:1;min-width:0}
+  .p-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .p-score{font-weight:800;font-size:15px;letter-spacing:-.02em}
+  .p-score small{font-size:11px;color:var(--muted);font-weight:600}
+  .status{font-size:10px;font-weight:700;letter-spacing:.08em;padding:5px 7px;border-radius:99px;white-space:nowrap}
+  .status.qual{background:var(--green-bg);color:var(--green)}
+  .status.watch{background:#fff;border:1px solid var(--line2);color:var(--muted)}
+  .status.ready{background:var(--obsidian);color:#fff}
+  .mini-track{height:4px;background:#E8E8E5;border-radius:99px;margin-top:8px;overflow:hidden}
+  .mini-track i{display:block;height:100%;background:var(--green-bar)}
+  .ledger{list-style:none;margin:0;padding:0}
+  .ledger li{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .ledger li:last-child{border-bottom:none}
+  .ev-tag{font-size:9px;letter-spacing:.12em;font-weight:800;padding:5px 7px;border-radius:4px;white-space:nowrap;margin-top:1px}
+  .ev-tag.v{background:var(--green-bg);color:var(--green)}
+  .ev-tag.i{background:var(--amber-bg);color:var(--amber)}
+  .ev-body{flex:1}
+  .ev-title{font-size:13px;font-weight:600;line-height:1.35}
+  .ev-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px}
+  .ev-src{font-size:11px;color:var(--muted2);margin-top:4px;font-family:"JetBrains Mono",monospace}
+  .breakdown{display:grid;gap:0}
+  .bd-row{padding:14px 0;border-bottom:1px solid var(--line)}
+  .bd-row:last-child{border-bottom:none}
+  .bd-top{display:flex;justify-content:space-between;align-items:baseline}
+  .bd-name{font-size:13px;font-weight:700}
+  .bd-score{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600}
+  .bd-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px}
+  .network-wrap{background:var(--obsidian);border-radius:16px;padding:28px 20px 24px;color:#fff;overflow:hidden}
+  .network-wrap .eyebrow{color:#8E8E89}
+  .network-wrap h3{margin:6px 0 4px;font-size:18px;letter-spacing:-.01em}
+  .network-wrap p{margin:0;font-size:13px;color:#B9B9B3;line-height:1.5}
+  .diagram{position:relative;max-width:640px;margin:28px auto 8px;aspect-ratio:1.35}
+  @media(max-width:560px){ .diagram{aspect-ratio:1;max-width:420px} }
+  .diagram svg{position:absolute;inset:0;width:100%;height:100%}
+  .orb{position:absolute;transform:translate(-50%,-50%);text-align:center}
+  .orb-circle{margin:0 auto;border-radius:50%;display:grid;place-items:center;font-weight:700;line-height:1.1}
+  .orb-center .orb-circle{width:118px;height:118px;background:#fff;color:var(--obsidian);font-size:12px;padding:12px;border:3px solid var(--gold)}
+  .orb-sat .orb-circle{width:78px;height:78px;background:#1C1C1E;color:#fff;font-size:10px;padding:8px;border:1px solid #333331}
+  @media(max-width:560px){ .orb-center .orb-circle{width:96px;height:96px;font-size:11px} .orb-sat .orb-circle{width:64px;height:64px;font-size:9px} }
+  .orb-label{font-size:10px;letter-spacing:.08em;font-weight:700;margin-top:7px;color:#D8D8D2;text-transform:uppercase;white-space:nowrap}
+  .orb-sub{font-size:10px;color:#8E8E89;margin-top:2px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .legend span{font-size:11px;border:1px solid #2C2C2A;padding:7px 9px;color:#D8D8D2}
+  .gate{border:1px solid var(--obsidian);background:var(--obsidian);color:#fff;border-radius:var(--radius);padding:16px 18px;display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+  .gate-icon{width:36px;height:36px;border:1px solid #333; display:grid;place-items:center;flex-shrink:0;font-size:16px}
+  .gate h3{margin:0;font-size:14px}
+  .gate p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#C9C9C3}
+  .gate strong{color:#fff}
+  .seq{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:860px){ .seq{grid-template-columns:1fr} }
+  .touch{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column}
+  .touch-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .touch-num{font-size:10px;letter-spacing:.16em;font-weight:800}
+  .touch-day{font-size:11px;color:var(--muted);font-weight:600}
+  .touch h3{margin:0;font-size:14px;line-height:1.3}
+  .touch p{margin:8px 0 0;font-size:13px;line-height:1.6;color:#3A3A37;flex:1}
+  .touch-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .draft-badge{font-size:10px;font-weight:700;letter-spacing:.08em;background:var(--amber-bg);color:var(--amber);padding:5px 7px;border-radius:99px}
+  .approve{font-size:12px;font-weight:600;color:var(--muted)}
+  .note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+  .note b{color:var(--text)}
+  footer{max-width:1120px;margin:0 auto;padding:28px 20px 36px}
+  .footer-inner{border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .footer-inner p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+  .footer-inner strong{color:var(--text)}
+  .foot-links{display:flex;gap:8px;flex-wrap:wrap}
+  .foot-links span{font-size:11px;font-weight:600;border:1px solid var(--line);padding:8px 10px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="mark">P</div>
+      <div>
+        <div class="wordmark">PROSPECT</div>
+        <div class="wordmark-sub">SALES INTELLIGENCE · SAMPLE WORKSPACE</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill hide-m">CONCEPT BUILD</span>
+      <span class="pill gold">DEMO — SAMPLE DATA</span>
+    </div>
+  </div>
+</header>
+<div class="gold-rule"></div>
+<div class="demo-bar">
+  <div class="demo-banner" role="note">
+    <div class="dot"></div>
+    <div>
+      <h1>Demo workspace — sample data only. Concept build for portfolio review.</h1>
+      <p>Every business, score, and draft on this page is <strong>fictional</strong>. No real prospects, customers, or results are shown. Use the tabs below to walk through the four product screens exactly as they appear in the portfolio screenshots.</p>
+    </div>
+  </div>
+</div>
+<nav class="tabs-wrap" aria-label="PROSPECT screens">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="command" id="tab-command" aria-controls="panel-command"><span class="num">01</span> Command</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="investigate" id="tab-investigate" aria-controls="panel-investigate"><span class="num">02</span> Investigate</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="network" id="tab-network" aria-controls="panel-network"><span class="num">03</span> Network</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="outreach" id="tab-outreach" aria-controls="panel-outreach"><span class="num">04</span> Outreach</button>
+  </div>
+</nav>
+<main>
+  <!-- COMMAND -->
+  <section class="panel active" id="panel-command" role="tabpanel" aria-labelledby="tab-command">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">01 — Command</div>
+        <h2>Today’s pipeline, at a glance</h2>
+      </div>
+      <p>Scoring, evidence, and readiness in one view — so you work the best-fit accounts first.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Prospects tracked</div><div class="kpi-value">24</div><div class="kpi-note">Across the sample territory</div></div>
+      <div class="kpi"><div class="kpi-label">Qualified</div><div class="kpi-value"><em>3</em></div><div class="kpi-note">Score 60+ with verified evidence</div></div>
+      <div class="kpi"><div class="kpi-label">Evidence items</div><div class="kpi-value">96</div><div class="kpi-note">Logged, tagged &amp; sourced</div></div>
+      <div class="kpi"><div class="kpi-label">Outreach ready</div><div class="kpi-value">2</div><div class="kpi-note">Drafts awaiting approval</div></div>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <div class="eyebrow" style="color:var(--green)">Top opportunity</div>
+        <div class="opp-head" style="margin-top:10px">
+          <div>
+            <div class="opp-name">Sample Heating &amp; Air</div>
+            <div class="opp-meta">HVAC · Lexington, KY area (sample) · 11–50 employees</div>
+          </div>
+          <div class="score-big"><div class="n"><span>82</span></div><div class="l">/ 100 SCORE</div></div>
+        </div>
+        <div class="bars" aria-label="Score breakdown for Sample Heating and Air">
+          <div class="bar-row"><span class="lbl">Fit</span><div class="track"><div class="fill" style="width:96%"></div></div><span class="val">24 / 25</span></div>
+          <div class="bar-row"><span class="lbl">Need</span><div class="track"><div class="fill" style="width:84%"></div></div><span class="val">21 / 25</span></div>
+          <div class="bar-row"><span class="lbl">Timing</span><div class="track"><div class="fill" style="width:76%"></div></div><span class="val">19 / 25</span></div>
+          <div class="bar-row"><span class="lbl">Reachability</span><div class="track"><div class="fill" style="width:72%"></div></div><span class="val">18 / 25</span></div>
+        </div>
+        <div class="tags">
+          <span class="tag">No online booking</span>
+          <span class="tag">Hiring signal</span>
+          <span class="tag">Freeze forecast</span>
+          <span class="tag">214 reviews</span>
+        </div>
+        <p class="note">Why it ranks first: strong service fit, clear website gap, and a near-term weather trigger — all backed by evidence in the Investigate tab.</p>
+      </article>
+      <article class="card white">
+        <div class="eyebrow">Pipeline snapshot</div>
+        <h3 style="margin:6px 0 4px;font-size:15px">Ranked sample prospects</h3>
+        <ul class="pipeline">
+          <li>
+            <span class="rank">01</span>
+            <div class="p-info"><div class="p-name">Sample Heating &amp; Air</div><div class="p-sub">HVAC — top opportunity</div><div class="mini-track"><i style="width:82%"></i></div></div>
+            <span class="status ready">READY</span>
+            <span class="p-score">82 <small>/100</small></span>
+          </li>
+          <li>
+            <span class="rank">02</span>
+            <div class="p-info"><div class="p-name">Riverbend Plumbing</div><div class="p-sub">Plumbing — qualified</div><div class="mini-track"><i style="width:67%"></i></div></div>
+            <span class="status qual">QUALIFIED</span>
+            <span class="p-score">67 <small>/100</small></span>
+          </li>
+          <li>
+            <span class="rank">03</span>
+            <div class="p-info"><div class="p-name">Bluegrass Electric Co.</div><div class="p-sub">Electrical — qualified</div><div class="mini-track"><i style="width:61%"></i></div></div>
+            <span class="status qual">QUALIFIED</span>
+            <span class="p-score">61 <small>/100</small></span>
+          </li>
+          <li>
+            <span class="rank">04</span>
+            <div class="p-info"><div class="p-name">Summit Roofing Group</div><div class="p-sub">Roofing — watch</div><div class="mini-track"><i style="width:54%"></i></div></div>
+            <span class="status watch">WATCH</span>
+            <span class="p-score">54 <small>/100</small></span>
+          </li>
+        </ul>
+      </article>
+    </div>
+  </section>
+  <!-- INVESTIGATE -->
+  <section class="panel" id="panel-investigate" role="tabpanel" aria-labelledby="tab-investigate">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">02 — Investigate</div>
+        <h2>Every score is backed by evidence</h2>
+      </div>
+      <p>Sample Heating &amp; Air — evidence ledger and full score breakdown. Nothing is scored without a source.</p>
+    </div>
+    <div class="grid-2">
+      <article class="card white">
+        <div class="eyebrow">Evidence ledger</div>
+        <ul class="ledger">
+          <li>
+            <span class="ev-tag v">VERIFIED</span>
+            <div class="ev-body">
+              <div class="ev-title">Website offers phone contact only — no online booking</div>
+              <div class="ev-desc">Homepage and services pages list a phone number with no booking form, scheduler, or chat.</div>
+              <div class="ev-src">SOURCE · SAMPLE WEBSITE REVIEW</div>
+            </div>
+          </li>
+          <li>
+            <span class="ev-tag v">VERIFIED</span>
+            <div class="ev-body">
+              <div class="ev-title">4.6★ from 214 Google reviews, recent volume rising</div>
+              <div class="ev-desc">Review velocity increased in the last 30 days in this sample dataset, suggesting active demand.</div>
+              <div class="ev-src">SOURCE · SAMPLE GOOGLE PROFILE</div>
+            </div>
+          </li>
+          <li>
+            <span class="ev-tag v">VERIFIED</span>
+            <div class="ev-body">
+              <div class="ev-title">Freeze forecast in the next 7 days</div>
+              <div class="ev-desc">Overnight lows below freezing create a timing trigger for heating demand in this scenario.</div>
+              <div class="ev-src">SOURCE · SAMPLE WEATHER SIGNAL</div>
+            </div>
+          </li>
+          <li>
+            <span class="ev-tag i">INFERRED</span>
+            <div class="ev-body">
+              <div class="ev-title">Likely missing after-hours calls</div>
+              <div class="ev-desc">No answering service or after-hours process is mentioned anywhere in the sample footprint.</div>
+              <div class="ev-src">BASIS · ABSENCE OF PUBLISHED COVERAGE</div>
+            </div>
+          </li>
+          <li>
+            <span class="ev-tag i">INFERRED</span>
+            <div class="ev-body">
+              <div class="ev-title">Capacity strain from hiring signal</div>
+              <div class="ev-desc">A sample service-tech listing suggests the team is stretched heading into peak season.</div>
+              <div class="ev-src">BASIS · SAMPLE JOB POSTING</div>
+            </div>
+          </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="eyebrow">Score breakdown — 82 / 100</div>
+        <div class="breakdown">
+          <div class="bd-row">
+            <div class="bd-top"><span class="bd-name">Fit — 24 / 25</span><span class="bd-score">96%</span></div>
+            <div class="track" style="margin-top:8px"><div class="fill" style="width:96%"></div></div>
+            <p class="bd-desc">Ideal size and trade. Residential HVAC with a service focus matches the offer almost exactly.</p>
+          </div>
+          <div class="bd-row">
+            <div class="bd-top"><span class="bd-name">Need — 21 / 25</span><span class="bd-score">84%</span></div>
+            <div class="track" style="margin-top:8px"><div class="fill" style="width:84%"></div></div>
+            <p class="bd-desc">No booking path and no visible after-hours coverage — two concrete, fixable gaps.</p>
+          </div>
+          <div class="bd-row">
+            <div class="bd-top"><span class="bd-name">Timing — 19 / 25</span><span class="bd-score">76%</span></div>
+            <div class="track" style="margin-top:8px"><div class="fill" style="width:76%"></div></div>
+            <p class="bd-desc">Freeze forecast plus hiring signal. The window is now, not next quarter.</p>
+          </div>
+          <div class="bd-row">
+            <div class="bd-top"><span class="bd-name">Reachability — 18 / 25</span><span class="bd-score">72%</span></div>
+            <div class="track" style="margin-top:8px"><div class="fill" style="width:72%"></div></div>
+            <p class="bd-desc">Named owner in the sample data and an active public profile. Direct route exists.</p>
+          </div>
+        </div>
+        <p class="note"><b>How to read this:</b> VERIFIED means directly observed in the sample source. INFERRED means a reasoned conclusion — always labeled as such, never presented as fact.</p>
+      </article>
+    </div>
+  </section>
+  <!-- NETWORK -->
+  <section class="panel" id="panel-network" role="tabpanel" aria-labelledby="tab-network">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">03 — Network</div>
+        <h2>People &amp; signals around the account</h2>
+      </div>
+      <p>Who decides, and what signals connect to them — mapped for Sample Heating &amp; Air.</p>
+    </div>
+    <div class="network-wrap">
+      <div class="eyebrow">Relationship map — sample data</div>
+      <h3>Sample Heating &amp; Air</h3>
+      <p>Center account with decision-makers and live signals. All names and nodes below are fictional.</p>
+      <div class="diagram" aria-label="Network diagram: Sample Heating and Air in the center, connected to Owner J. Sample, Service Manager, Google Reviews, Hiring Signal, and Freeze Forecast">
+        <svg viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="320" y1="180" x2="120" y2="70" stroke="#3A3A38" stroke-width="1.5"/>
+          <line x1="320" y1="180" x2="520" y2="70" stroke="#3A3A38" stroke-width="1.5"/>
+          <line x1="320" y1="180" x2="110" y2="290" stroke="#3A3A38" stroke-width="1.5"/>
+          <line x1="320" y1="180" x2="320" y2="315" stroke="#C6A15B" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <line x1="320" y1="180" x2="530" y2="290" stroke="#3A3A38" stroke-width="1.5"/>
+        </svg>
+        <div class="orb orb-center" style="left:50%;top:50%">
+          <div class="orb-circle">Sample<br>Heating<br>&amp; Air</div>
+          <div class="orb-label" style="color:var(--gold)">Score 82</div>
+        </div>
+        <div class="orb orb-sat" style="left:18%;top:19%">
+          <div class="orb-circle">Owner</div>
+          <div class="orb-label">J. Sample</div>
+          <div class="orb-sub">Decision-maker</div>
+        </div>
+        <div class="orb orb-sat" style="left:82%;top:19%">
+          <div class="orb-circle">Service<br>Mgr</div>
+          <div class="orb-label">Service Manager</div>
+          <div class="orb-sub">Ops contact</div>
+        </div>
+        <div class="orb orb-sat" style="left:17%;top:80%">
+          <div class="orb-circle">4.6 ★</div>
+          <div class="orb-label">Google Reviews</div>
+          <div class="orb-sub">214 reviews</div>
+        </div>
+        <div class="orb orb-sat" style="left:50%;top:86%">
+          <div class="orb-circle">Hiring</div>
+          <div class="orb-label">Hiring Signal</div>
+          <div class="orb-sub">Service tech role</div>
+        </div>
+        <div class="orb orb-sat" style="left:83%;top:80%">
+          <div class="orb-circle">Freeze</div>
+          <div class="orb-label">Freeze Forecast</div>
+          <div class="orb-sub">Next 7 days</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span>● Center = Account</span>
+        <span>● Dark orbs = People &amp; signals</span>
+        <span style="border-color:var(--gold);color:var(--gold)">— — Timing trigger</span>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:12px">
+      <article class="card white">
+        <div class="eyebrow">Best entry point</div>
+        <p style="margin:8px 0 0;font-size:13px;line-height:1.6;color:#3A3A37">Start with <b>Owner — J. Sample</b> (fictional). The Service Manager is the second touch for operational detail. No contact details are shown in this demo.</p>
+      </article>
+      <article class="card white">
+        <div class="eyebrow">Why the signals matter</div>
+        <p style="margin:8px 0 0;font-size:13px;line-height:1.6;color:#3A3A37">Reviews prove demand, hiring suggests strain, and the freeze forecast sets the deadline. Together they turn a cold list into a timed, evidence-led approach.</p>
+      </article>
+    </div>
+  </section>
+  <!-- OUTREACH -->
+  <section class="panel" id="panel-outreach" role="tabpanel" aria-labelledby="tab-outreach">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">04 — Outreach</div>
+        <h2>Drafts ready. Nothing sends alone.</h2>
+      </div>
+      <p>A 3-touch sequence drafted from the evidence — held behind a human approval gate.</p>
+    </div>
+    <div class="gate">
+      <div class="gate-icon">✓</div>
+      <div>
+        <h3>Approval gate — nothing sends without human approval</h3>
+        <p>Every draft below is a <strong>sample draft</strong> for Sample Heating &amp; Air. In the full workflow, a person reviews, edits, and approves each touch before anything is sent. No automation sends on its own.</p>
+      </div>
+    </div>
+    <div class="seq">
+      <article class="touch">
+        <div class="touch-top"><span class="touch-num">TOUCH 1</span><span class="touch-day">Day 1 · Intro</span></div>
+        <h3>The booking gap</h3>
+        <p>Hi [First Name] — noticed Sample Heating &amp; Air takes bookings by phone only. With a freeze coming this week, homeowners searching at 9pm have no way to lock in a visit. Happy to share a quick idea for catching those requests — worth a look?</p>
+        <div class="touch-foot"><span class="draft-badge">DRAFT — SAMPLE</span><span class="approve">Needs approval</span></div>
+      </article>
+      <article class="touch">
+        <div class="touch-top"><span class="touch-num">TOUCH 2</span><span class="touch-day">Day 4 · Value</span></div>
+        <h3>The after-hours angle</h3>
+        <p>Quick follow-up — your 214 reviews show customers love the work once they reach you. The gap is after-hours: no coverage listed means those calls likely go to the next company on the list. I can show you what that looks like fixed.</p>
+        <div class="touch-foot"><span class="draft-badge">DRAFT — SAMPLE</span><span class="approve">Needs approval</span></div>
+      </article>
+      <article class="touch">
+        <div class="touch-top"><span class="touch-num">TOUCH 3</span><span class="touch-day">Day 9 · Close</span></div>
+        <h3>The simple close</h3>
+        <p>Last note from me — if timing is off, no worries at all. If you want, I’ll send a one-page summary of what I found (booking, reviews, hiring) so you have it for peak season. Just reply “send it” and I will.</p>
+        <div class="touch-foot"><span class="draft-badge">DRAFT — SAMPLE</span><span class="approve">Needs approval</span></div>
+      </article>
+    </div>
+    <p class="note"><b>Design principle:</b> Specific beats generic. Each touch references a single verified observation, offers one clear next step, and stops on reply, bounce, or opt-out. This demo contains no real outreach, contacts, or sending capability.</p>
+  </section>
+</main>
+<footer>
+  <div class="footer-inner">
+    <p><strong>Built by Cody Griffin</strong> — AI app development portfolio demo.<br>PROSPECT is a concept build. All data on this page is fictional sample data.</p>
+    <div class="foot-links">
+      <span>Inter</span><span>Obsidian #0A0A0B</span><span>Ivory #F4EFE6</span><span style="border-color:var(--gold);color:var(--gold-deep)">Gold #C6A15B</span>
+    </div>
+  </div>
+</footer>
+<script>
+  (function(){
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    var panels = {};
+    tabs.forEach(function(t){ panels[t.getAttribute('data-tab')] = document.getElementById('panel-' + t.getAttribute('data-tab')); });
+    function activate(key, focus){
+      tabs.forEach(function(t){
+        var on = t.getAttribute('data-tab') === key;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        if(on && focus) t.focus();
+      });
+      Object.keys(panels).forEach(function(k){
+        if(panels[k]) panels[k].classList.toggle('active', k === key);
+      });
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    tabs.forEach(function(t, idx){
+      t.addEventListener('click', function(){ activate(t.getAttribute('data-tab'), false); });
+      t.addEventListener('keydown', function(e){
+        var next = null;
+        if(e.key === 'ArrowRight') next = tabs[(idx+1)%tabs.length];
+        if(e.key === 'ArrowLeft') next = tabs[(idx-1+tabs.length)%tabs.length];
+        if(next){ e.preventDefault(); activate(next.getAttribute('data-tab'), true); }
+      });
+    });
+    // Deep link: #command #investigate #network #outreach
+    var h = (location.hash||'').replace('#','');
+    if(panels[h]) activate(h, false);
+  })();
+</script>
+</body>
+</html>
